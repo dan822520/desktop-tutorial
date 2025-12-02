@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Database
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-123456}
+      MYSQL_DATABASE: ${DB_NAME:-asset_qrcode_db}
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - asset-net
+
+  # Backend API
+  backend:
+    build: .
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-asset_qrcode_db}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-123456}
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_prod}
+      ENABLE_AI_CHAT: ${ENABLE_AI_CHAT:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    depends_on:
+      - db
+    networks:
+      - asset-net
+
+  # Nginx (Web Admin & Mobile App)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      # Mount built assets from the backend build context (requires multi-stage build or local build)
+      # For simplicity in this compose, we assume local 'dist' folders exist or we use a multi-stage Dockerfile.
+      # A better approach for production is to have separate containers or a multi-stage build that copies static files to an nginx image.
+      # Here we will map the local dist folders for simplicity if user runs 'npm run build' first.
+      - ./web-admin/dist:/usr/share/nginx/html/admin
+      - ./mobile-app/dist:/usr/share/nginx/html/mobile
+    depends_on:
+      - backend
+    networks:
+      - asset-net
+
+networks:
+  asset-net:
+    driver: bridge
+
+volumes:
+  db_data:

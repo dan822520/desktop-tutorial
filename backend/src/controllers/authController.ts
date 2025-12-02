@@ -9,10 +9,6 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
   try {
     const { username, password } = req.body;
 
-    if (!username || !password) {
-      throw new AppError('用户名和密码不能为空', 400);
-    }
-
     // 查询用户
     const user = await User.findOne({
       where: { username },

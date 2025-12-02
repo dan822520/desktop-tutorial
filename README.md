@@ -48,34 +48,25 @@
 
 ```
 .
-├── backend/                 # 后端服务
+├── packages/               # 共享包目录
+│   └── shared/             # 前后端通用类型与工具
+├── backend/                # 后端服务
 │   ├── src/
-│   │   ├── config/         # 配置文件（数据库、JWT等）
+│   │   ├── config/         # 配置文件
+│   │   ├── database/       # 数据库迁移与种子数据
 │   │   ├── controllers/    # 控制器
 │   │   ├── models/         # Sequelize模型
 │   │   ├── routes/         # 路由
-│   │   ├── middleware/     # 中间件（认证、错误处理）
-│   │   ├── utils/          # 工具函数（二维码、编号生成）
+│   │   ├── middleware/     # 中间件
+│   │   ├── utils/          # 工具函数
 │   │   └── index.ts        # 应用入口
-│   ├── scripts/            # 数据库初始化脚本
 │   ├── package.json
 │   └── tsconfig.json
-├── web-admin/              # Web管理后台（内含接口测试 Web 应用）
-│   └── src/
-│       ├── app/             # 应用入口与页面骨架
-│       ├── components/      # 公共组件（例如响应展示）
-│       ├── features/        # 资产/盘点/维修/调拨等业务测试模块
-│       ├── services/        # API 客户端与网络工具
-│       ├── styles/          # 全局样式文件
-│       └── types/           # 共享类型定义
-├── mobile-app/             # 移动端 H5 应用（登录、扫码、个人中心）
-│   └── src/
-│       ├── api/            # fetch 封装
-│       ├── components/     # 移动端组件（扫码、登录、资产卡片等）
-│       ├── App.tsx         # 应用入口
-│       └── styles.css      # 移动端样式
-├── docs/                   # 文档（新增跨平台部署指南）
-└── README.md
+├── web-admin/              # Web管理后台
+├── mobile-app/             # 移动端 H5 应用
+├── docs/                   # 文档
+├── .github/                # CI/CD 配置
+└── package.json            # Monorepo 根配置
 ```
 
 ## 🚀 快速开始
@@ -87,23 +78,13 @@
 
 ### 1. 安装依赖
 
+本项目采用 Monorepo 结构，请在根目录执行安装：
+
 ```bash
-# 后端
-cd backend
 npm install
 ```
 
-```bash
-# 前端接口测试台
-cd web-admin
-npm install
-```
-
-```bash
-# 移动端 H5 应用
-cd mobile-app
-npm install
-```
+这将自动安装所有子项目（backend, web-admin, mobile-app, shared）的依赖。
 
 ### 2. 配置环境变量
 
@@ -120,10 +101,10 @@ vi backend/.env
 ```env
 # 数据库配置
 DB_HOST=localhost
-DB_PORT=3306
+DB_PORT=3307
 DB_NAME=asset_qrcode_db
 DB_USER=root
-DB_PASSWORD=your_password
+DB_PASSWORD=123456
 
 # JWT配置
 JWT_SECRET=your_jwt_secret_key_change_this_in_production
@@ -135,21 +116,19 @@ NODE_ENV=development
 
 ### 3. 初始化数据库
 
-```bash
-# 方法1：使用MySQL命令行执行SQL脚本
-mysql -u root -p < backend/scripts/init_database.sql
-
-# 方法2：手动创建数据库后由Sequelize自动同步（开发环境）
-# 确保 .env 中的数据库配置正确
-# 启动时会自动同步表结构
-```
-
-### 4. 初始化种子数据
+本项目使用 Sequelize Migrations 管理数据库结构。
 
 ```bash
+# 进入后端目录
 cd backend
-npx ts-node scripts/seed.ts
+
+# 运行迁移（创建表结构）
+npm run migrate
+
+# 填充种子数据（创建初始角色和账号）
+npm run db:seed
 ```
+
 
 初始账号：
 - **超级管理员**：用户名 `admin`，密码 `admin123`
@@ -160,14 +139,12 @@ npx ts-node scripts/seed.ts
 ### 5. 启动后端服务
 
 ```bash
+# 在根目录运行（推荐）
+npm run dev:backend
+
+# 或进入目录运行
 cd backend
-
-# 开发模式（热重载）
 npm run dev
-
-# 生产模式
-npm run build
-npm start
 ```
 
 服务启动后访问：http://localhost:3000
@@ -177,11 +154,8 @@ npm start
 #### Web 管理后台（接口测试台）
 
 ```bash
-cd web-admin
-npm run dev
-# 或
-npm run build
-npm run preview
+# 在根目录运行
+npm run dev:web
 ```
 
 访问：http://localhost:5173（默认端口，可在 `vite.config.ts` 中调整）。
@@ -189,11 +163,8 @@ npm run preview
 #### 移动端 H5（扫码入口，可封装为小程序 WebView）
 
 ```bash
-cd mobile-app
-npm run dev
-# 或
-npm run build
-npm run preview
+# 在根目录运行
+npm run dev:mobile
 ```
 
 访问：http://localhost:4174。首次进入请配置 API 地址并使用有效账号登录，即可体验登录、扫码资产、查看个人信息等核心流程。
@@ -530,16 +501,18 @@ server {
 
 ## 🧪 测试
 
+### 单元与集成测试
+
+后端已集成 Jest 测试框架。
+
 ```bash
-# 单元测试（待实现）
-npm test
-
-# 集成测试（待实现）
-npm run test:integration
-
-# API测试
-# 使用 Postman 导入 docs/api-collection.json
+# 运行后端测试
+npm test --workspace=backend
 ```
+
+### CI/CD
+
+本项目配置了 GitHub Actions，每次提交会自动运行构建和测试。
 
 ## 📈 性能优化建议
 
@@ -564,6 +537,69 @@ npm run test:integration
 - 确保 `uploads/qrcodes` 目录存在
 - 检查文件权限
 - 确认静态文件服务配置正确
+
+## 🛠️
+
+## 🚀 私有化/内网部署指南 (Intranet Deployment)
+
+本系统完全支持在公司内网或私有服务器上部署。我们提供了 `docker-compose` 配置，可一键拉起所有服务。
+
+### 1. 准备工作
+- 一台安装了 **Docker** 和 **Docker Compose** 的服务器（Linux/Windows/Mac 均可）。
+- 确保服务器端口 `80` (Web) 和 `3306` (DB) 未被占用。
+
+### 2. 部署步骤
+
+1.  **获取代码**
+    将项目代码上传至您的内网服务器。
+
+2.  **构建前端资源**
+    在服务器上（或本地构建后上传 `dist` 目录）：
+    ```bash
+    npm install
+    npm run build --workspaces
+    ```
+    *注意：确保 `web-admin/dist` 和 `mobile-app/dist` 目录已生成。*
+
+3.  **启动服务**
+    在项目根目录下运行：
+    ```bash
+    docker-compose up -d
+    ```
+
+4.  **访问系统**
+    - **Web 管理后台**: `http://服务器IP/`
+    - **移动端 App**: `http://服务器IP/mobile/`
+    - **API 接口**: `http://服务器IP/api/`
+
+### 3. 关于 AI 模块的内网说明
+- **外网访问**: 如果您启用了 AI 模块 (`ENABLE_AI_CHAT=true`)，后端服务器需要能够访问 `api.openai.com` (外网)。
+- **纯内网模式**: 如果服务器无法访问外网，请在 `.env` 或 `docker-compose.yml` 中设置 `ENABLE_AI_CHAT=false`，系统将自动隐藏 AI 相关功能，不影响其他业务使用。
+- **私有大模型**: 如果贵司有内部部署的大模型 (如 LLaMA, ChatGLM)，我们可以修改 `AIService` 接入您的内部 API 地址。
+
+### 4. 数据备份
+数据库文件默认挂载在 Docker Volume `db_data` 中。建议定期备份该 Volume 或使用 mysqldump 导出数据。
+## 架构改进计划 (Refactoring Roadmap)
+
+基于项目现状分析，计划进行以下架构优化与功能完善：
+
+1.  **统一数据验证 (Data Validation)**
+    - ✅ **已完成**：引入 `Joi` 中间件，统一处理请求参数校验。
+
+2.  **工程化与代码复用 (Monorepo & Code Sharing)**
+    - ✅ **已完成**：引入 Workspace 机制，提取 `packages/shared` 包。
+
+3.  **增强日志与监控 (Logging)**
+    - ✅ **已完成**：引入 `Winston` 日志库，实现分级日志管理。
+
+4.  **自动化测试 (Testing)**
+    - ✅ **已完成**：引入 `Jest`，完成核心业务逻辑的集成测试。
+
+5.  **数据库迁移规范 (Database Migrations)**
+    - ✅ **已完成**：引入 Sequelize CLI Migration 机制。
+
+6.  **CI/CD 流水线**
+    - ✅ **已完成**：配置 GitHub Actions，实现自动构建与测试。
 
 ## 🗺️ 路线图
 

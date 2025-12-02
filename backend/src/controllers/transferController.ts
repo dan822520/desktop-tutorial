@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { Op } from 'sequelize';
+import sequelize from '../config/database';
 import { AssetTransfer, Asset, User } from '../models';
 import { AppError } from '../middleware/errorHandler';
 import { generateTransferNo } from '../utils/generator';
@@ -62,35 +63,50 @@ export const createTransfer = async (req: Request, res: Response, next: NextFunc
       throw new AppError('资产和调入组织不能为空', 400);
     }
 
-    const asset = await Asset.findByPk(asset_id);
-    if (!asset) {
-      throw new AppError('资产不存在', 404);
+    const transaction = await sequelize.transaction();
+    try {
+      const asset = await Asset.findByPk(asset_id, { transaction });
+      if (!asset) {
+        throw new AppError('资产不存在', 404);
+      }
+
+      if (req.user && !req.user.roles.includes('SUPER_ADMIN') && asset.org_id !== req.user.org_id) {
+        throw new AppError('无权提交其他组织的调拨', 403);
+      }
+
+      // 生成调拨单号
+      const transfer_no = generateTransferNo();
+
+      const transfer = await AssetTransfer.create(
+        {
+          transfer_no,
+          asset_id,
+          from_org_id: asset.org_id,
+          from_department_id: asset.department_id,
+          from_user_id: asset.user_id,
+          to_org_id,
+          to_department_id,
+          to_user_id,
+          reason,
+          status: '审批中',
+          apply_user_id: req.user!.id
+        },
+        { transaction }
+      );
+
+      // 更新资产状态
+      await asset.update({ status: '调拨中' }, { transaction });
+
+      await transaction.commit();
+
+      res.status(201).json({
+        message: '调拨申请已提交',
+        data: transfer
+      });
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
-
-    // 生成调拨单号
-    const transfer_no = generateTransferNo();
-
-    const transfer = await AssetTransfer.create({
-      transfer_no,
-      asset_id,
-      from_org_id: asset.org_id,
-      from_department_id: asset.department_id,
-      from_user_id: asset.user_id,
-      to_org_id,
-      to_department_id,
-      to_user_id,
-      reason,
-      status: '审批中',
-      apply_user_id: req.user!.id
-    });
-
-    // 更新资产状态
-    await asset.update({ status: '调拨中' });
-
-    res.status(201).json({
-      message: '调拨申请已提交',
-      data: transfer
-    });
   } catch (error) {
     next(error);
   }
@@ -114,36 +130,59 @@ export const approveTransfer = async (req: Request, res: Response, next: NextFun
       throw new AppError('该调拨已处理', 400);
     }
 
-    if (approved) {
-      // 批准：更新资产信息
-      const asset = transfer.get('asset') as Asset;
-      await asset.update({
-        org_id: transfer.to_org_id,
-        department_id: transfer.to_department_id,
-        user_id: transfer.to_user_id,
-        status: '在用'
-      });
+    const asset = transfer.get('asset') as Asset;
+    if (req.user && !req.user.roles.includes('SUPER_ADMIN')) {
+      const isRelated = [transfer.from_org_id, transfer.to_org_id].includes(req.user.org_id);
+      if (!isRelated) {
+        throw new AppError('无权审批其他组织的调拨', 403);
+      }
+    }
 
-      await transfer.update({
-        status: '已通过',
-        approve_user_id: req.user!.id,
-        approve_time: new Date()
-      });
+    const transaction = await sequelize.transaction();
+    try {
+      if (approved) {
+        // 批准：更新资产信息
+        await asset.update(
+          {
+            org_id: transfer.to_org_id,
+            department_id: transfer.to_department_id,
+            user_id: transfer.to_user_id,
+            status: '在用'
+          },
+          { transaction }
+        );
 
-      res.json({ message: '调拨已批准' });
-    } else {
-      // 驳回
-      const asset = transfer.get('asset') as Asset;
-      await asset.update({ status: '在用' });
+        await transfer.update(
+          {
+            status: '已通过',
+            approve_user_id: req.user!.id,
+            approve_time: new Date()
+          },
+          { transaction }
+        );
 
-      await transfer.update({
-        status: '已驳回',
-        approve_user_id: req.user!.id,
-        approve_time: new Date(),
-        reject_reason
-      });
+        await transaction.commit();
+        res.json({ message: '调拨已批准' });
+      } else {
+        // 驳回
+        await asset.update({ status: '在用' }, { transaction });
 
-      res.json({ message: '调拨已驳回' });
+        await transfer.update(
+          {
+            status: '已驳回',
+            approve_user_id: req.user!.id,
+            approve_time: new Date(),
+            reject_reason
+          },
+          { transaction }
+        );
+
+        await transaction.commit();
+        res.json({ message: '调拨已驳回' });
+      }
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
   } catch (error) {
     next(error);

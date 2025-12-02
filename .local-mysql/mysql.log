@@ -1,0 +1,41 @@
+2025-11-14T01:38:34.006025Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2025-11-14T01:38:34.137990Z 0 [System] [MY-010116] [Server] /opt/homebrew/Cellar/mysql/9.5.0_1/bin/mysqld (mysqld 9.5.0) starting as process 83909
+2025-11-14T01:38:34.137998Z 0 [System] [MY-015590] [Server] MySQL Server has access to 10 logical CPUs.
+2025-11-14T01:38:34.138004Z 0 [System] [MY-015590] [Server] MySQL Server has access to 17179869184 bytes of physical memory.
+2025-11-14T01:38:34.139101Z 0 [Warning] [MY-010159] [Server] Setting lower_case_table_names=2 because file system for /Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/data/ is case insensitive
+2025-11-14T01:38:34.141852Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2025-11-14T01:38:34.173885Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2025-11-14T01:38:34.286546Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2025-11-14T01:38:34.286562Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2025-11-14T01:38:34.292132Z 0 [System] [MY-010931] [Server] /opt/homebrew/Cellar/mysql/9.5.0_1/bin/mysqld: ready for connections. Version: '9.5.0'  socket: '/Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/mysql.sock'  port: 3307  Homebrew.
+2025-12-01T02:06:07.703557Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2025-12-01T02:06:07.840649Z 0 [System] [MY-010116] [Server] /opt/homebrew/bin/mysqld (mysqld 9.5.0) starting as process 10699
+2025-12-01T02:06:07.840665Z 0 [System] [MY-015590] [Server] MySQL Server has access to 10 logical CPUs.
+2025-12-01T02:06:07.840670Z 0 [System] [MY-015590] [Server] MySQL Server has access to 17179869184 bytes of physical memory.
+2025-12-01T02:06:07.846072Z 0 [Warning] [MY-010159] [Server] Setting lower_case_table_names=2 because file system for /Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/data/ is case insensitive
+2025-12-01T02:06:07.854557Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2025-12-01T02:06:08.176728Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2025-12-01T02:06:08.386191Z 0 [ERROR] [MY-011292] [Server] Plugin mysqlx reported: 'Preparation of I/O interfaces failed, X Protocol won't be accessible'
+2025-12-01T02:06:08.386220Z 0 [ERROR] [MY-011300] [Server] Plugin mysqlx reported: 'Setup of socket: '/tmp/mysqlx.sock' failed, another process with PID 3144 is using UNIX socket file'
+2025-12-01T02:06:08.418231Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2025-12-01T02:06:08.419519Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2025-12-01T02:06:08.501257Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2025-12-01T02:06:08.501290Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2025-12-01T02:06:08.515689Z 0 [System] [MY-010931] [Server] /opt/homebrew/bin/mysqld: ready for connections. Version: '9.5.0'  socket: '/Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/mysql.sock'  port: 0  Homebrew.
+2025-12-01T02:06:36.476300Z 0 [System] [MY-013172] [Server] Received SHUTDOWN from user <via user signal>. Shutting down mysqld (Version: 9.5.0).
+2025-12-01T02:06:37.487870Z 0 [System] [MY-010910] [Server] /opt/homebrew/bin/mysqld: Shutdown complete (mysqld 9.5.0)  Homebrew.
+2025-12-01T02:06:37.487896Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+2025-12-01T02:06:41.588407Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2025-12-01T02:06:41.745304Z 0 [System] [MY-010116] [Server] /opt/homebrew/bin/mysqld (mysqld 9.5.0) starting as process 11701
+2025-12-01T02:06:41.745314Z 0 [System] [MY-015590] [Server] MySQL Server has access to 10 logical CPUs.
+2025-12-01T02:06:41.745321Z 0 [System] [MY-015590] [Server] MySQL Server has access to 17179869184 bytes of physical memory.
+2025-12-01T02:06:41.747551Z 0 [Warning] [MY-010159] [Server] Setting lower_case_table_names=2 because file system for /Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/data/ is case insensitive
+2025-12-01T02:06:41.750948Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2025-12-01T02:06:41.832887Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2025-12-01T02:06:42.975992Z 0 [ERROR] [MY-011292] [Server] Plugin mysqlx reported: 'Preparation of I/O interfaces failed, X Protocol won't be accessible'
+2025-12-01T02:06:42.976033Z 0 [ERROR] [MY-011300] [Server] Plugin mysqlx reported: 'Setup of bind-address: '127.0.0.1' port: 33060 failed, `bind()` failed with error: Address already in use (48). Do you already have another mysqld server running with Mysqlx ?'
+2025-12-01T02:06:42.976042Z 0 [ERROR] [MY-013597] [Server] Plugin mysqlx reported: 'Value '127.0.0.1' set to `Mysqlx_bind_address`, X Plugin can't bind to it. Skipping this value.'
+2025-12-01T02:06:42.976051Z 0 [ERROR] [MY-011300] [Server] Plugin mysqlx reported: 'Setup of socket: '/tmp/mysqlx.sock' failed, another process with PID 3144 is using UNIX socket file'
+2025-12-01T02:06:43.058044Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2025-12-01T02:06:43.058071Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2025-12-01T02:06:43.068891Z 0 [System] [MY-010931] [Server] /opt/homebrew/bin/mysqld: ready for connections. Version: '9.5.0'  socket: '/Users/jiadonggu/Downloads/code/desktop-tutorial/.local-mysql/mysql.sock'  port: 3307  Homebrew.

@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.env
+.DS_Store
+packages/*/node_modules
+packages/*/dist
+backend/node_modules
+backend/dist
+web-admin/node_modules
+web-admin/dist
+mobile-app/node_modules
+mobile-app/dist

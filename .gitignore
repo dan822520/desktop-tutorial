@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+web-admin/dist/
+packages/shared/dist/
+
+# Local data and logs
+.local-mysql/
+*.log
+logs/
+
+# Env/config
+.env
+*.env.local
+
+# Editor/OS
+.vscode/
+.DS_Store

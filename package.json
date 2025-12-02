@@ -1,0 +1,21 @@
+{
+    "name": "asset-qrcode-system",
+    "version": "1.0.0",
+    "private": true,
+    "workspaces": [
+        "backend",
+        "web-admin",
+        "mobile-app",
+        "packages/*"
+    ],
+    "scripts": {
+        "dev:backend": "npm run dev --workspace=backend",
+        "dev:web": "npm run dev --workspace=web-admin",
+        "dev:mobile": "npm run dev --workspace=mobile-app",
+        "test": "npm test --workspaces",
+        "dev:all": "concurrently \"DB_PORT=3307 DB_USER=root DB_PASSWORD=123456 npm run dev --workspace=backend\" \"npm run dev --workspace=web-admin\" \"npm run dev --workspace=mobile-app\""
+    },
+    "devDependencies": {
+        "concurrently": "^9.2.1"
+    }
+}

@@ -5,6 +5,45 @@ import { AppError } from '../middleware/errorHandler';
 import { generateAssetId } from '../utils/generator';
 import { QRCodeService } from '../utils/qrcode';
 
+// 获取资产统计
+export const getStats = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const total = await Asset.count();
+    const active = await Asset.count({ where: { status: '在用' } });
+    const repair = await Asset.count({ where: { status: '维修中' } });
+    const idle = await Asset.count({ where: { status: '闲置' } });
+    const scrapped = await Asset.count({ where: { status: '报废' } });
+
+    res.json({
+      data: {
+        total,
+        active,
+        repair,
+        idle,
+        scrapped,
+        inventory_pending: 0 // Placeholder
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// 获取所有资产分类
+export const getCategories = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const categories = await AssetCategory.findAll({
+      where: { is_active: true },
+      order: [['sort_order', 'ASC']]
+    });
+    res.json({
+      data: categories
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // 获取资产列表
 export const getAssets = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -199,11 +238,6 @@ export const createAsset = async (req: Request, res: Response, next: NextFunctio
       remark
     } = req.body;
 
-    // 验证必填字段
-    if (!name || !category_id || !org_id) {
-      throw new AppError('资产名称、分类和所属组织不能为空', 400);
-    }
-
     // 验证分类是否存在
     const category = await AssetCategory.findByPk(category_id);
     if (!category) {
@@ -216,8 +250,32 @@ export const createAsset = async (req: Request, res: Response, next: NextFunctio
       throw new AppError('组织不存在', 404);
     }
 
+    // 验证部门是否存在且属于组织
+    let departmentCode: string | undefined;
+    if (department_id) {
+      const department = await Department.findByPk(department_id);
+      if (!department) {
+        throw new AppError('部门不存在', 404);
+      }
+      if (department.org_id !== org.id) {
+        throw new AppError('部门不属于指定的组织', 400);
+      }
+      departmentCode = department.code;
+    }
+
+    // 验证负责人用户
+    if (user_id) {
+      const user = await User.findByPk(user_id);
+      if (!user) {
+        throw new AppError('负责人用户不存在', 404);
+      }
+      if (user.org_id !== org.id) {
+        throw new AppError('负责人不属于指定的组织', 400);
+      }
+    }
+
     // 生成资产编号
-    const deptCode = department_id ? (await Department.findByPk(department_id))?.code : undefined;
+    const deptCode = departmentCode;
     const asset_id = generateAssetId(category.code, org.code, deptCode);
 
     // 生成二维码

@@ -1,0 +1,13 @@
+
+> asset-qrcode-admin@0.1.0 dev
+> vite
+
+
+  VITE v4.5.14  ready in 213 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.1.87:5173/
+  ➜  Network: http://172.17.10.194:5173/
+  ➜  Network: http://100.102.189.48:5173/
+8:49:18 PM [vite] hmr update /src/app/App.tsx
+8:49:23 PM [vite] page reload dist/index.html

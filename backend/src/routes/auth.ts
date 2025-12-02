@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import * as authController from '../controllers/authController';
 import { authenticate } from '../middleware/auth';
+import { validate } from '../middleware/validate';
+import { loginSchema } from '../schemas/auth.schema';
 
 const router = Router();
 
 // 登录
-router.post('/login', authController.login);
+router.post('/login', validate(loginSchema), authController.login);
 
 // 获取当前用户信息（需要认证）
 router.get('/profile', authenticate, authController.getProfile);

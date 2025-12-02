@@ -8,6 +8,7 @@ import AssetTransfer from './AssetTransfer';
 import AssetRepair from './AssetRepair';
 import InventoryTask from './InventoryTask';
 import InventoryRecord from './InventoryRecord';
+import InventoryTaskAsset from './InventoryTaskAsset';
 
 // 设置模型关联关系
 
@@ -54,21 +55,30 @@ AssetRepair.belongsTo(User, { foreignKey: 'repair_user_id', as: 'repairer' });
 InventoryTask.belongsTo(Org, { foreignKey: 'org_id', as: 'org' });
 InventoryTask.belongsTo(User, { foreignKey: 'creator_id', as: 'creator' });
 InventoryTask.hasMany(InventoryRecord, { foreignKey: 'task_id', as: 'records' });
+InventoryTask.hasMany(InventoryTaskAsset, { foreignKey: 'task_id', as: 'task_assets' });
 
 // InventoryRecord 关联
 InventoryRecord.belongsTo(InventoryTask, { foreignKey: 'task_id', as: 'task' });
 InventoryRecord.belongsTo(Asset, { foreignKey: 'asset_id', as: 'asset' });
 InventoryRecord.belongsTo(User, { foreignKey: 'scan_user_id', as: 'scanner' });
 
+// InventoryTaskAsset 关联
+InventoryTaskAsset.belongsTo(InventoryTask, { foreignKey: 'task_id', as: 'task' });
+InventoryTaskAsset.belongsTo(Asset, { foreignKey: 'asset_id', as: 'asset' });
+
+import AuditLog from './AuditLog';
+
 export {
+  User,
   Org,
   Department,
   Role,
-  User,
   AssetCategory,
   Asset,
   AssetTransfer,
   AssetRepair,
   InventoryTask,
-  InventoryRecord
+  InventoryTaskAsset,
+  InventoryRecord,
+  AuditLog
 };

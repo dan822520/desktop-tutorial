@@ -12,6 +12,9 @@ const sequelize = new Sequelize(
     port: parseInt(process.env.DB_PORT || '3306'),
     dialect: 'mysql',
     timezone: '+08:00',
+    dialectOptions: {
+      charset: 'utf8mb4'
+    },
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
     pool: {
       max: 10,
@@ -22,7 +25,9 @@ const sequelize = new Sequelize(
     define: {
       timestamps: true,
       underscored: false,
-      freezeTableName: true
+      freezeTableName: true,
+      charset: 'utf8mb4',
+      collate: 'utf8mb4_unicode_ci'
     }
   }
 );

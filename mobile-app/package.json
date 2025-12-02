@@ -9,9 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@asset-system/shared": "*",
+    "@react-vant/icons": "^0.1.0",
     "@zxing/browser": "^0.1.5",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.21.1",
+    "react-vant": "^3.3.5"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",

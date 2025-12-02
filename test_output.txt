@@ -1,0 +1,81 @@
+
+> asset-qrcode-backend@1.0.0 test
+> jest
+
+2025-11-30 21:20:09:209 [31merror[39m: [31mPOST /api/assets 401 7ms[39m
+2025-11-30 21:20:09:209 [31merror[39m: [31mPOST /api/assets 400 8ms[39m
+2025-11-30 21:20:10:2010 [31merror[39m: [31mERROR 💥 Data truncated for column 'status' at row 1[39m
+2025-11-30 21:20:10:2010 [31merror[39m: [31mPOST /api/assets 500 355ms[39m
+  console.error
+    Create Asset Failed: {
+      "status": "error",
+      "message": "服务器内部错误"
+    }
+
+      79 |
+      80 |             if (res.status !== 201) {
+    > 81 |                 console.error('Create Asset Failed:', JSON.stringify(res.body, null, 2));
+         |                         ^
+      82 |             }
+      83 |             expect(res.status).toBe(201);
+      84 |             expect(res.body.data).toHaveProperty('id');
+
+      at Object.<anonymous> (tests/asset.test.ts:81:25)
+
+(node:19010) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/asset.test.ts
+  Asset API
+    POST /api/assets
+      ✓ should return 401 if no token provided (15 ms)
+      ✕ should return 400 if required fields are missing (10 ms)
+      ✕ should create an asset successfully with valid data (373 ms)
+
+  ● Asset API › POST /api/assets › should return 400 if required fields are missing
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "error"
+    Received path: []
+
+    Received value: {"message": "资产名称不能为空, 资产分类不能为空, 所属组织不能为空", "status": "fail"}
+
+      60 |
+      61 |             expect(res.status).toBe(400);
+    > 62 |             expect(res.body).toHaveProperty('error');
+         |                              ^
+      63 |             // Joi validation error message usually contains details
+      64 |         });
+      65 |
+
+      at Object.<anonymous> (tests/asset.test.ts:62:30)
+
+  ● Asset API › POST /api/assets › should create an asset successfully with valid data
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 500
+
+      81 |                 console.error('Create Asset Failed:', JSON.stringify(res.body, null, 2));
+      82 |             }
+    > 83 |             expect(res.status).toBe(201);
+         |                                ^
+      84 |             expect(res.body.data).toHaveProperty('id');
+      85 |             expect(res.body.data.name).toBe(newAsset.name);
+      86 |
+
+      at Object.<anonymous> (tests/asset.test.ts:83:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        1.178 s, estimated 2 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/jiadonggu/Downloads/code/desktop-tutorial/backend
+npm error workspace asset-qrcode-backend@1.0.0
+npm error location /Users/jiadonggu/Downloads/code/desktop-tutorial/backend
+npm error command failed
+npm error command sh -c jest

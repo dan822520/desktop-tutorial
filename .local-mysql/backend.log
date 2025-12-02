@@ -1,0 +1,51 @@
+
+> asset-qrcode-backend@1.0.0 dev
+> nodemon --exec ts-node src/index.ts
+
+[33m[nodemon] 3.1.11[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: ts,json[39m
+[32m[nodemon] starting `ts-node src/index.ts`[39m
+Executing (default): SELECT 1+1 AS result
+✅ 数据库连接成功
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'org' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `org`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'department' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `department`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'role' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `role`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'user' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `user`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'asset_category' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `asset_category`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'asset' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `asset`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'asset_transfer' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `asset_transfer`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'asset_repair' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `asset_repair`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'inventory_task' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `inventory_task`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'inventory_record' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `inventory_record`
+Executing (default): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME = 'user_role' AND TABLE_SCHEMA = 'asset_qrcode_db'
+Executing (default): SHOW INDEX FROM `user_role`
+✅ 数据库同步完成
+🚀 服务器运行在 http://localhost:3000
+📝 环境: development
+🔗 API文档: http://localhost:3000/api
+[0mGET /health [32m200[0m 1.178 ms - 76[0m
+Executing (default): SELECT `User`.`id`, `User`.`username`, `User`.`real_name`, `User`.`phone`, `User`.`email`, `User`.`password_hash`, `User`.`org_id`, `User`.`department_id`, `User`.`is_active`, `User`.`last_login_at`, `User`.`created_at`, `User`.`updated_at`, `roles`.`id` AS `roles.id`, `roles`.`code` AS `roles.code`, `roles`.`name` AS `roles.name`, `org`.`id` AS `org.id`, `org`.`name` AS `org.name`, `org`.`code` AS `org.code`, `department`.`id` AS `department.id`, `department`.`name` AS `department.name`, `department`.`code` AS `department.code` FROM `user` AS `User` LEFT OUTER JOIN ( `user_role` AS `roles->user_role` INNER JOIN `role` AS `roles` ON `roles`.`id` = `roles->user_role`.`role_id`) ON `User`.`id` = `roles->user_role`.`user_id` LEFT OUTER JOIN `org` AS `org` ON `User`.`org_id` = `org`.`id` LEFT OUTER JOIN `department` AS `department` ON `User`.`department_id` = `department`.`id` WHERE `User`.`username` = 'admin';
+Executing (default): UPDATE `user` SET `last_login_at`=?,`updated_at`=? WHERE `id` = ?
+[0mPOST /api/auth/login [32m200[0m 117.584 ms - 556[0m
+[0mGET / [33m404[0m 0.418 ms - 30[0m
+[0mGET /auth/profile [33m404[0m 0.383 ms - 42[0m
+[0mGET /auth/profile [33m404[0m 0.113 ms - 42[0m
+[0mGET /auth/profile [33m404[0m 0.192 ms - 42[0m
+[0mGET /auth/profile [33m404[0m 0.144 ms - 42[0m
+[0mPOST /assets [33m404[0m 0.773 ms - 36[0m
+Executing (default): SELECT `User`.`id`, `User`.`username`, `User`.`real_name`, `User`.`phone`, `User`.`email`, `User`.`password_hash`, `User`.`org_id`, `User`.`department_id`, `User`.`is_active`, `User`.`last_login_at`, `User`.`created_at`, `User`.`updated_at`, `roles`.`id` AS `roles.id`, `roles`.`code` AS `roles.code` FROM `user` AS `User` LEFT OUTER JOIN ( `user_role` AS `roles->user_role` INNER JOIN `role` AS `roles` ON `roles`.`id` = `roles->user_role`.`role_id`) ON `User`.`id` = `roles->user_role`.`user_id` WHERE `User`.`id` = 1;
+Executing (default): SELECT `User`.`id`, `User`.`username`, `User`.`real_name`, `User`.`phone`, `User`.`email`, `User`.`org_id`, `User`.`department_id`, `User`.`is_active`, `User`.`last_login_at`, `User`.`created_at`, `User`.`updated_at`, `roles`.`id` AS `roles.id`, `roles`.`code` AS `roles.code`, `roles`.`name` AS `roles.name`, `org`.`id` AS `org.id`, `org`.`name` AS `org.name`, `org`.`code` AS `org.code`, `department`.`id` AS `department.id`, `department`.`name` AS `department.name`, `department`.`code` AS `department.code` FROM `user` AS `User` LEFT OUTER JOIN ( `user_role` AS `roles->user_role` INNER JOIN `role` AS `roles` ON `roles`.`id` = `roles->user_role`.`role_id`) ON `User`.`id` = `roles->user_role`.`user_id` LEFT OUTER JOIN `org` AS `org` ON `User`.`org_id` = `org`.`id` LEFT OUTER JOIN `department` AS `department` ON `User`.`department_id` = `department`.`id` WHERE `User`.`id` = 1;
+[0mGET /api/auth/profile [32m200[0m 6.997 ms - 432[0m
+收到SIGTERM信号，开始优雅关闭...

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x]
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Build Shared Package
+      run: npm run build --workspace=@asset-system/shared
+
+    - name: Build Backend
+      run: npm run build --workspace=backend
+
+    - name: Build Web Admin
+      run: npm run build --workspace=web-admin
+
+    - name: Build Mobile App
+      run: npm run build --workspace=mobile-app
+
+    - name: Run Backend Tests
+      run: npm test --workspace=backend
+      env:
+        CI: true
+        DB_PORT: 3306 # Default for CI service if we added one, but for now tests mock or use local. 
+                      # Note: Our tests currently require a running DB. 
+                      # In a real CI, we should add a mysql service container.
+                      # For this file, I will add a mysql service to the job.
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: asset_qrcode_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3

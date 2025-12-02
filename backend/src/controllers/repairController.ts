@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import sequelize from '../config/database';
 import { AssetRepair, Asset, User } from '../models';
 import { AppError } from '../middleware/errorHandler';
 import { generateRepairNo } from '../utils/generator';
@@ -18,7 +19,15 @@ export const getRepairs = async (req: Request, res: Response, next: NextFunction
       limit: Number(limit),
       offset,
       include: [
-        { model: Asset, as: 'asset', attributes: ['id', 'asset_id', 'name'] },
+        {
+          model: Asset,
+          as: 'asset',
+          attributes: ['id', 'asset_id', 'name', 'org_id'],
+          where:
+            req.user && !req.user.roles.includes('SUPER_ADMIN')
+              ? { org_id: req.user.org_id }
+              : undefined
+        },
         { model: User, as: 'reporter', attributes: ['id', 'real_name', 'phone'] },
         { model: User, as: 'repairer', attributes: ['id', 'real_name', 'phone'] }
       ],
@@ -52,32 +61,48 @@ export const createRepair = async (req: Request, res: Response, next: NextFuncti
       throw new AppError('资产和故障描述不能为空', 400);
     }
 
-    const asset = await Asset.findByPk(asset_id);
-    if (!asset) {
-      throw new AppError('资产不存在', 404);
+    const transaction = await sequelize.transaction();
+    try {
+      const asset = await Asset.findByPk(asset_id, { transaction });
+      if (!asset) {
+        throw new AppError('资产不存在', 404);
+      }
+
+      if (req.user && !req.user.roles.includes('SUPER_ADMIN') && asset.org_id !== req.user.org_id) {
+        throw new AppError('无权报修其他组织的资产', 403);
+      }
+
+      const repair_no = generateRepairNo();
+
+      const repair = await AssetRepair.create(
+        {
+          repair_no,
+          asset_id,
+          report_user_id: req.user!.id,
+          level: level || '一般',
+          description,
+          can_continue_use: Boolean(can_continue_use),
+          status: '待派单'
+        },
+        { transaction }
+      );
+
+      // 如果不能继续使用，更新资产状态
+      if (!can_continue_use) {
+        await asset.update({ status: '维修中' }, { transaction });
+      }
+
+      await transaction.commit();
+
+      res.status(201).json({
+        message: '报修已提交',
+        data: repair
+      });
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
 
-    const repair_no = generateRepairNo();
-
-    const repair = await AssetRepair.create({
-      repair_no,
-      asset_id,
-      report_user_id: req.user!.id,
-      level: level || '一般',
-      description,
-      can_continue_use: can_continue_use || false,
-      status: '待派单'
-    });
-
-    // 如果不能继续使用，更新资产状态
-    if (!can_continue_use) {
-      await asset.update({ status: '维修中' });
-    }
-
-    res.status(201).json({
-      message: '报修已提交',
-      data: repair
-    });
   } catch (error) {
     next(error);
   }
@@ -93,9 +118,16 @@ export const assignRepair = async (req: Request, res: Response, next: NextFuncti
       throw new AppError('请选择维修人员', 400);
     }
 
-    const repair = await AssetRepair.findByPk(id);
+    const repair = await AssetRepair.findByPk(id, {
+      include: [{ model: Asset, as: 'asset' }]
+    });
     if (!repair) {
       throw new AppError('维修工单不存在', 404);
+    }
+
+    const asset = repair.get('asset') as Asset;
+    if (req.user && !req.user.roles.includes('SUPER_ADMIN') && asset?.org_id !== req.user.org_id) {
+      throw new AppError('无权操作其他组织的工单', 403);
     }
 
     if (repair.status !== '待派单') {
@@ -132,19 +164,34 @@ export const completeRepair = async (req: Request, res: Response, next: NextFunc
       throw new AppError('该工单状态不允许完成', 400);
     }
 
-    await repair.update({
-      result,
-      used_parts,
-      cost,
-      repair_finish_time: new Date(),
-      status: '已完成'
-    });
-
-    // 更新资产状态
     const asset = repair.get('asset') as Asset;
-    await asset.update({ status: '在用' });
+    if (req.user && !req.user.roles.includes('SUPER_ADMIN') && asset?.org_id !== req.user.org_id) {
+      throw new AppError('无权操作其他组织的工单', 403);
+    }
 
-    res.json({ message: '维修已完成' });
+    const transaction = await sequelize.transaction();
+    try {
+      await repair.update(
+        {
+          result,
+          used_parts,
+          cost,
+          repair_finish_time: new Date(),
+          status: '已完成'
+        },
+        { transaction }
+      );
+
+      // 更新资产状态
+      await asset.update({ status: '在用' }, { transaction });
+
+      await transaction.commit();
+
+      res.json({ message: '维修已完成' });
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   } catch (error) {
     next(error);
   }
